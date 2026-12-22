@@ -33,6 +33,7 @@ input,textarea,select{width:100%;padding:12px;border-radius:10px;border:1px soli
 .botBtn2{background:#111;color:#fff;border:0;padding:12px;border-radius:12px;font-weight:800;font-size:15px;width:100%;margin-top:8px}
 .reportBtn{background:#25D366;color:#fff;border:0;padding:12px;border-radius:10px;font-weight:800;width:100%;margin-top:8px}
 .botDel{background:#ffe6e6;border:0;padding:4px 10px;border-radius:8px;font-weight:800;margin-right:8px}
+.botMove{background:#fff;border:1px solid #ec4899;color:#be185d;padding:4px 8px;border-radius:8px;font-weight:800;margin-right:4px}
 </style>
 </head>
 <body>
@@ -77,6 +78,8 @@ input,textarea,select{width:100%;padding:12px;border-radius:10px;border:1px soli
 <input id="botInput" placeholder="כתוב פה... בוקר טוב / משק מאור / מה הרשימה?">
 <button class="botBtn" onclick="askBot()">💬 שלח לבוט</button>
 <button class="botBtn2" onclick="startVoice()">🎤 דבר אליי בקול</button>
+<button class="botBtn2" style="background:#25D366" onclick="sortBotByRoute()">🗺️ סדר לי מסלול הכי טוב ויעיל</button>
+<button class="botBtn" style="background:#c5a54b" onclick="transferBotToParcels()">📦 העבר הכל לקו היום + מפה</button>
 <button class="botBtn2" style="background:#fff;color:#111;border:1px solid #ddd" onclick="clearBotList()">🗑 נקה רשימת בוקר</button>
 <div class="card" style="margin:10px 0 0 0"><b>📋 רשימת הבוקר שלך:</b><div id="botList">עוד ריקה - תקריא לי כתובת ראשונה.</div></div>
 </div>
@@ -134,7 +137,7 @@ function addSingle(){let n=document.getElementById('oneName').value.trim(),a=doc
 function bulkAdd(){let txt=document.getElementById('bulkText').value.trim();if(!txt) return alert('הדבק רשימה');let lines=txt.split('\n').filter(l=>l.trim());lines.forEach(l=>{let parts=l.split('|').map(x=>x.trim());let base=getStreetBase(parts[1]||'');parcels.push({type:'סחורת פרחים 🌹',name:parts[0]||'סחורה',address:parts[1]||'',phone:displayPhone(parts[2]||''),lat:base.lat+Math.random()*0.003,lng:base.lng+Math.random()*0.003,done:false});});saveParcels();document.getElementById('bulkText').value='';render();go(1,document.querySelectorAll('.nav div')[0]);}
 function clearDay(){if(confirm('למחוק את כל היום?')){recordDone();parcels=[];saveParcels();render();}}
 
-// ===== הבוט החדש - מדבר כמו בנאדם, בלי פקודות =====
+// ===== הבוט - פרחים =====
 let userAddresses = [];
 let stopsList = parcels;
 
@@ -142,7 +145,7 @@ function renderBotList(){
   let el=document.getElementById('botList');
   if(!el) return;
   if(userAddresses.length===0) el.innerHTML='עוד ריקה - תקריא לי כתובת ראשונה.';
-  else el.innerHTML=userAddresses.map((a,i)=>'<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #fbcfe8"><span>'+(i+1)+'. '+a+'</span><button class="botDel" onclick="delBotItem('+i+')">🗑 מחק</button></div>').join('');
+  else el.innerHTML=userAddresses.map((a,i)=>'<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #fbcfe8;gap:6px"><span style="flex:1">'+(i+1)+'. '+a+'</span><span style="white-space:nowrap"><button class="botMove" onclick="moveBotUp('+i+')">🔼</button><button class="botMove" onclick="moveBotDown('+i+')">🔽</button><button class="botDel" onclick="delBotItem('+i+')">🗑 מחק</button></span></div>').join('');
 }
 function delBotItem(i){
   let name=userAddresses[i];
@@ -151,6 +154,48 @@ function delBotItem(i){
     renderBotList();
     document.getElementById('botAnswer').textContent='מחקתי את '+name+'. נשארו '+userAddresses.length+'.';
   }
+}
+function moveBotUp(i){
+  if(i===0) return;
+  let tmp=userAddresses[i]; userAddresses[i]=userAddresses[i-1]; userAddresses[i-1]=tmp;
+  renderBotList();
+}
+function moveBotDown(i){
+  if(i>=userAddresses.length-1) return;
+  let tmp=userAddresses[i]; userAddresses[i]=userAddresses[i+1]; userAddresses[i+1]=tmp;
+  renderBotList();
+}
+function sortBotByRoute(){
+  if(userAddresses.length<=1) return;
+  let order=['ספיר','גפן','הגפן','דרך ארץ','הרימון','השקד','הזית','האלון','כלנית','הכלנית','הדקל','התאנה','החרוב','אורן','האורן'];
+  function streetIndex(txt){ for(let j=0;j<order.length;j++){ if(txt.includes(order[j])) return j; } return 99; }
+  function houseNum(txt){ let m=txt.match(/(\d+)/); return m?parseInt(m[1]):0; }
+  userAddresses.sort((a,b)=>{
+    let sa=streetIndex(a), sb=streetIndex(b);
+    if(sa!==sb) return sa-sb;
+    return houseNum(a)-houseNum(b);
+  });
+  renderBotList();
+  document.getElementById('botAnswer').textContent='סידרתי לך מסלול הכי יעיל לפי רחובות בחריש - כל רחוב ביחד, מהמספר הנמוך לגבוה. תבדוק אם הסדר נוח לך, ואם צריך תזיז עם החצים 🔼🔽';
+  try{let u=new SpeechSynthesisUtterance('סידרתי לך מסלול הכי יעיל, כל רחוב ביחד.');u.lang='he-IL';speechSynthesis.speak(u);}catch(e){}
+}
+function transferBotToParcels(){
+  if(userAddresses.length===0){ alert('רשימת הבוט ריקה - תקריא לי כתובות קודם'); return; }
+  let count=userAddresses.length;
+  userAddresses.forEach((txt)=>{
+    let t=txt.trim();
+    let parts=t.split(' ');
+    let name=parts[0]||'סחורה';
+    let base=getStreetBase(t);
+    parcels.push({type:'סחורת פרחים 🌹',name:name,address:t,phone:'',lat:base.lat+Math.random()*0.002,lng:base.lng+Math.random()*0.002,done:false});
+  });
+  userAddresses=[];
+  renderBotList();
+  saveParcels(); render();
+  document.getElementById('botAnswer').textContent='העברתי '+count+' עצירות לקו היום ✅ עכשיו אתה רואה אותן על המפה!';
+  try{let u=new SpeechSynthesisUtterance('העברתי '+count+' עצירות לקו היום, עכשיו אתה רואה אותן על המפה');u.lang='he-IL';speechSynthesis.speak(u);}catch(e){}
+  alert('✅ העברתי '+count+' עצירות לקו היום! עכשיו תראה אותן על המפה.');
+  try{ go(1,document.querySelectorAll('.nav div')[0]); }catch(e){}
 }
 function clearBotList(){userAddresses=[];renderBotList();document.getElementById('botAnswer').textContent='מחקתי הכל. רשימה נקייה, תקריא לי מהתחלה?';}
 
@@ -166,8 +211,30 @@ function answerBot(msg){
     if(userAddresses.length===0) return 'הרשימה עוד ריקה. תקריא לי כתובת ראשונה.';
     return 'הנה הרשימה שלך: '+userAddresses.map((a,i)=>(i+1)+'. '+a).join(', ')+'. להמשיך להוסיף?';
   }
-  if(low.includes('מחק את')||low.includes('תמחק את')||low.includes('תמחק')||low.includes('תוריד את')){
-    let target=m.replace('תמחק את','').replace('מחק את','').replace('תמחק','').replace('תוריד את','').trim();
+  if(low.includes('העבר לקו היום')||low.includes('תעביר לקו היום')||low.includes('העבר הכל')||low.includes('שלח למפה')||low.includes('תעביר למפה')){
+    transferBotToParcels();
+    return 'מעביר הכל לקו היום...';
+  }
+  if(low.includes('סדר לי מסלול')||low.includes('סדר את הרשימה')||low.includes('סדר מסלול')||low.includes('תסדר לי')){
+    sortBotByRoute();
+    return 'סידרתי לך מסלול הכי יעיל לפי רחובות בחריש. תבדוק אם הסדר נוח לך.';
+  }
+  if(low.includes('תעלה את')||low.includes('תעלה')||low.includes('העלה את')){
+    let target=m.replace('תעלה את','').replace('תעלה','').replace('העלה את','').trim();
+    let idx=userAddresses.findIndex(a=>a.includes(target)||target.includes(a));
+    if(idx>0){let tmp=userAddresses[idx];userAddresses[idx]=userAddresses[idx-1];userAddresses[idx-1]=tmp;renderBotList();return 'העליתי את '+userAddresses[idx-1]+' שלב אחד למעלה.';}
+    if(idx===0) return 'זו כבר הראשונה ברשימה.';
+    return 'לא מצאתי את "'+target+'".';
+  }
+  if(low.includes('תוריד את')||low.includes('תוריד')||low.includes('הורד את')){
+    let target=m.replace('תוריד את','').replace('תוריד','').replace('הורד את','').trim();
+    let idx=userAddresses.findIndex(a=>a.includes(target)||target.includes(a));
+    if(idx>=0 && idx<userAddresses.length-1){let tmp=userAddresses[idx];userAddresses[idx]=userAddresses[idx+1];userAddresses[idx+1]=tmp;renderBotList();return 'הורדתי את '+userAddresses[idx+1]+' שלב אחד למטה.';}
+    if(idx===userAddresses.length-1) return 'זו כבר האחרונה ברשימה.';
+    return 'לא מצאתי את "'+target+'".';
+  }
+  if(low.includes('מחק את')||low.includes('תמחק את')||low.includes('תמחק')){
+    let target=m.replace('תמחק את','').replace('מחק את','').replace('תמחק','').trim();
     let idx=userAddresses.findIndex(a=>a.includes(target)||target.includes(a));
     if(idx>=0){let removed=userAddresses.splice(idx,1)[0];renderBotList();return 'מחקתי את '+removed+'. נשארו '+userAddresses.length+'.';}
     return 'לא מצאתי את "'+target+'" ברשימה. תגיד לי שוב איזו כתובת למחוק?';
