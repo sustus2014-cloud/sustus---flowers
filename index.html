@@ -23,7 +23,7 @@
 .wa{width:100%;margin-top:8px;background:#25D366;color:#fff;border:0;padding:12px;border-radius:10px;font-weight:800;display:block;text-align:center;text-decoration:none;font-size:16px}
 .callBtn{width:100%;margin-top:8px;background:#111;color:#fff;border:0;padding:12px;border-radius:10px;font-weight:800;display:block;text-align:center;text-decoration:none;font-size:16px}
 .move{display:flex;gap:8px;margin-top:10px}.move button{flex:1;padding:12px;border-radius:10px;border:1px solid #ec4899;background:#fff;font-weight:800;font-size:16px}
-.nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background:#fff;border-top:1px solid #fbcfe8;padding:12px;z-index:10}.nav div{color:#888;font-size:14px;text-align:center}.nav .on{color:#ec4899;font-weight:800}
+.nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background:#fff;border-top:1px solid #fbcfe8;padding:12px;z-index:10}.nav div{color:#888;font-size:13px;text-align:center}.nav .on{color:#ec4899;font-weight:800}
 .tab{display:none}.tab.on{display:block}
 input,textarea,select{width:100%;padding:12px;border-radius:10px;border:1px solid #ddd;margin-top:6px;font-size:15px}
 .prog{height:10px;background:#fce7f3;border-radius:20px;overflow:hidden;margin:8px 16px}.prog div{height:100%;background:#ec4899}
@@ -32,16 +32,50 @@ input,textarea,select{width:100%;padding:12px;border-radius:10px;border:1px soli
 .nextBtn{margin:0 16px;background:#ec4899;color:#fff;border:0;padding:14px;border-radius:12px;font-weight:800;font-size:16px;width:calc(100% - 32px)}
 .installBar{background:#111;color:#fff;padding:12px 16px;margin:8px 16px;border-radius:12px;display:none;justify-content:space-between;align-items:center}.installBar button{background:#ec4899;border:0;color:#fff;padding:8px 14px;border-radius:8px;font-weight:800}
 .moneyBox{background:#fff;border:2px solid #ec4899;border-radius:16px;padding:16px;margin:10px 16px;text-align:center}.moneyBox b{font-size:28px;color:#be185d}
-  <div id="t3" class="tab"><h3 style="padding:0 16px">💰 כסף</h3>
+.reportBtn{width:100%;background:#25D366;color:#fff;border:0;padding:14px;border-radius:12px;font-weight:800;font-size:16px;margin-top:8px}
+.botMsg{padding:12px 14px;border-radius:14px;max-width:90%;font-size:16px;line-height:1.5;margin:6px 0}.botMe{background:#ec4899;color:#fff}.botBot{background:#fff;border:1px solid #fbcfe8}
+.botMic{width:100%;background:#25D366;color:#fff;border:0;padding:16px;border-radius:14px;font-weight:800;font-size:18px}
+</style>
+</head>
+<body>
+<div class="h"><div><div class="big">סוס-טוס <span class="pink">פרחים 🌸</span></div><small>הקו שלי היום</small></div><img src="logo.jpg"></div>
+<div id="installBar" class="installBar"><span>התקן כאפליקציה</span><button id="installBtn">התקן</button></div>
+
+<div id="t1" class="tab on">
+<div class="topstats"><div class="stat"><b id="sTotal">0</b><small>סה"כ</small></div><div class="stat"><b id="sDone">0</b><small>נמסרו</small></div><div class="stat"><b id="sLeft">0</b><small>נשארו</small></div></div>
+<div class="prog"><div id="progBar" style="width:0%"></div></div>
+<div class="mapSwitch"><button id="btnRoad" class="on" onclick="setMapType('road')">מפה</button><button id="btnSat" onclick="setMapType('sat')">לוויין</button><button id="btnHybrid" onclick="setMapType('hybrid')">משולב</button></div>
+<div id="map"></div>
+<div style="padding:0 16px"><small id="fixHint"></small></div>
+<button class="nextBtn" onclick="openWaze()">🚗 נווט לעצירה הבאה ב-Waze</button>
+<div id="stopsList"></div>
+</div>
+
+<div id="t2" class="tab"><h3 style="padding:0 16px">➕ הוסף סחורה</h3>
+<div class="card"><b>הוספה בודדת</b><input id="oneName" placeholder="שם לקוח"><input id="oneAddr" placeholder="כתובת"><input id="onePhone" placeholder="טלפון"><input id="oneFlower" placeholder="סוג פרחים"><button class="b2" style="width:100%;margin-top:8px;padding:14px" onclick="addSingle()">הוסף</button></div>
+<div class="card"><b>הוספה מרובה - שם | כתובת | טלפון, כל שורה בנפרד</b><textarea id="bulkText" rows="5" placeholder="גליתה | דרך ארץ 39 חריש | 052-7525007"></textarea><button class="b2" style="width:100%;margin-top:8px;padding:14px" onclick="bulkAdd()">הוסף את כולם</button></div>
+<div style="padding:0 16px"><button onclick="clearDay()" style="width:100%;background:#ffe6e6;border:0;padding:14px;border-radius:12px;font-weight:800">🗑 נקה את כל היום</button></div></div>
+
+<div id="t3" class="tab"><h3 style="padding:0 16px">💰 כסף</h3>
 <div class="moneyBox"><small>💰 היום - <span id="todayDate"></span></small><br><b id="moneyToday">0₪</b><br><small id="moneyTodayDetail"></small></div>
 <div class="moneyBox"><small>📅 החודש - <span id="monthName"></span></small><br><b id="moneyMonth">0₪</b><br><small id="moneyMonthDetail"></small></div>
 <div class="card"><b>מחיר לסחורה / הזמנה:</b><input id="pricePer" type="number" value="150" onchange="savePrice();render()"><br><small>המחיר נשמר אוטומטית</small></div>
 <div style="padding:0 16px"><button class="reportBtn" onclick="sendDailyReport()">📊 דו"ח סיכום יומי להגשה</button><button class="reportBtn" style="background:#111" onclick="sendMonthlyReport()">📅 דו"ח סיכום חודשי להגשה</button><button class="reportBtn" style="background:#ec4899" onclick="copyDailyReport()">📋 העתק דו"ח יומי</button></div>
 <div class="card"><b>📜 היסטוריה</b><div id="historyList" style="font-size:14px"></div></div>
 </div>
+
 <div id="t4" class="tab"><h3 style="padding:0 16px">✅ הוכחות</h3><div class="card">📸 צילום הוכחת מסירה <input type="file" accept="image/*"></div></div>
+
 <div id="t5" class="tab"><h3 style="padding:0 16px">⚙️ הגדרות</h3><div class="card"><b>💬 הודעת וואטסאפ שלך</b><textarea id="msgTemplate" rows="3" onchange="saveMsg()">היי {שם} 🌸 סוס-טוס בדרך אליך עם הסחורה! מגיע בעוד כ-20 דקות. גיא - 052-8671331</textarea></div><div class="card"><b>🛠️ תיקונים</b><br><br><button onclick="fixPhones()" style="width:100%;background:#25D366;color:#fff;border:0;padding:12px;border-radius:10px;font-weight:800;margin-top:6px">📞 תקן את כל המספרים</button><button onclick="spreadInHarish()" style="width:100%;background:#111;color:#fff;border:0;padding:12px;border-radius:10px;font-weight:800;margin-top:8px">↔️ פזר נקודות על חריש</button></div></div>
-<div class="nav"><div class="on" onclick="go(1,this)">קו היום</div><div onclick="go(2,this)">הוסף</div><div onclick="go(3,this)">💰 כסף</div><div onclick="go(4,this)">הוכחות</div><div onclick="go(5,this)">⚙️ הגדרות</div></div>
+
+<div id="t6" class="tab"><h3 style="padding:0 16px">🎙️ בוט קולי - סוס-טוס</h3>
+<div class="card">היי גיא! 👋 דבר אלי, אני עונה בקול.<br><small>תגיד למשל: "מה העצירה הבאה?" / "נמסר" / "כמה כסף הרווחתי?"</small></div>
+<div id="botChat" style="padding:0 16px"><div class="botMsg botBot">היי! אני הבוט שלך. לחץ על המיקרופון ותגיד לי מה קורה בקו.</div></div>
+<div class="card"><button class="botMic" onclick="botListen()">🎙️ לחץ ודבר אלי</button><input id="botInput" placeholder="או כתוב פה..."><button class="b2" style="width:100%;margin-top:8px;padding:14px" onclick="botSendText()">שלח</button><br><small>טיפ: תאשר גישה למיקרופון כשהדפדפן מבקש, אחרת הוא יעבוד רק בטקסט.</small></div>
+</div>
+
+<div class="nav"><div class="on" onclick="go(1,this)">קו היום</div><div onclick="go(2,this)">הוסף</div><div onclick="go(3,this)">💰 כסף</div><div onclick="go(4,this)">הוכחות</div><div onclick="go(5,this)">⚙️ הגדרות</div><div onclick="go(6,this)">🎙️ בוט</div></div>
+
 <script>
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
 let deferredPrompt=null;
@@ -115,6 +149,38 @@ function moveUp(i){if(i===0) return;let tmp=parcels[i];parcels[i]=parcels[i-1];p
 function moveDown(i){if(i===parcels.length-1) return;let tmp=parcels[i];parcels[i]=parcels[i+1];parcels[i+1]=tmp;render();}
 function delItem(i){if(confirm('למחוק?')){parcels.splice(i,1);render();}}
 function go(n,el){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));document.getElementById('t'+n).classList.add('on');document.querySelectorAll('.nav div').forEach(d=>d.classList.remove('on'));el.classList.add('on');setTimeout(()=>map.invalidateSize(),200);}
+// --- בוט קולי ---
+function botSpeak(text){try{let u=new SpeechSynthesisUtterance(text);u.lang='he-IL';u.rate=1;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+function botAdd(text,who){let d=document.createElement('div');d.className='botMsg '+(who==='me'?'botMe':'botBot');d.innerText=text;document.getElementById('botChat').appendChild(d);window.scrollTo(0,document.body.scrollHeight);}
+function botAnswer(text){botAdd(text,'bot');botSpeak(text);}
+function botHandle(q){
+botAdd(q,'me');let low=q.toLowerCase();let next=parcels.find(s=>!s.done);let price=getPrice();
+if(low.includes('הבאה')||low.includes('לאן')||low.includes('איפה')){
+if(!next) return botAnswer('סיימת את כל הקו היום! כל הכבוד!');
+return botAnswer('העצירה הבאה שלך היא '+next.name+' ב'+next.address);
+}
+if(low.includes('נמסר')||low.includes('אספתי')||low.includes('פרקתי')||low.includes('סיימתי')||low.includes('הגעתי')){
+if(next){next.done=true;recordDone();render();let after=parcels.find(s=>!s.done);return botAnswer('סימנתי שמסרת ל'+next.name+'. '+(after?'הבא זה '+after.name+' ב'+after.address:'סיימת את כל הקו!'));}
+return botAnswer('כבר סיימת את כל העצירות!');
+}
+if(low.includes('כסף')||low.includes('הרווחתי')){
+let d=parcels.filter(s=>s.done).length;return botAnswer('מסרת היום '+d+' חבילות, זה '+(d*price)+' שקלים.');
+}
+if(low.includes('קו')||low.includes('רשימה')||low.includes('מה יש')){
+if(!parcels.length) return botAnswer('אין סחורה היום.');
+return botAnswer('הקו שלך: '+parcels.map(s=>s.name+' '+(s.done?'נמסר':'עוד לא')).join(', '));
+}
+return botAnswer('הבנתי שאמרת: '+q+'. תגיד לי: מה העצירה הבאה, נמסר, או כמה כסף הרווחתי.');
+}
+function botSendText(){let v=document.getElementById('botInput').value.trim();if(!v) return;document.getElementById('botInput').value='';botHandle(v);}
+function botListen(){
+let SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR) return botAnswer('הדפדפן הזה לא תומך בהקלטה, תכתוב לי בטקסט.');
+let r=new SR();r.lang='he-IL';botAdd('🎙️ מקשיב... דבר עכשיו','bot');
+r.onresult=e=>botHandle(e.results[0][0].transcript);
+r.onerror=()=>botAnswer('לא שמעתי טוב, תנסה שוב.');
+r.start();
+}
 render();
 </script>
 </body></html>
