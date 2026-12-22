@@ -32,6 +32,7 @@ input,textarea,select{width:100%;padding:12px;border-radius:10px;border:1px soli
 .botBtn{background:#ec4899;color:#fff;border:0;padding:14px;border-radius:12px;font-weight:800;font-size:16px;width:100%;margin-top:8px}
 .botBtn2{background:#111;color:#fff;border:0;padding:12px;border-radius:12px;font-weight:800;font-size:15px;width:100%;margin-top:8px}
 .reportBtn{background:#25D366;color:#fff;border:0;padding:12px;border-radius:10px;font-weight:800;width:100%;margin-top:8px}
+.botDel{background:#ffe6e6;border:0;padding:4px 10px;border-radius:8px;font-weight:800;margin-right:8px}
 </style>
 </head>
 <body>
@@ -141,7 +142,15 @@ function renderBotList(){
   let el=document.getElementById('botList');
   if(!el) return;
   if(userAddresses.length===0) el.innerHTML='עוד ריקה - תקריא לי כתובת ראשונה.';
-  else el.innerHTML=userAddresses.map((a,i)=>(i+1)+'. '+a).join('<br>');
+  else el.innerHTML=userAddresses.map((a,i)=>'<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #fbcfe8"><span>'+(i+1)+'. '+a+'</span><button class="botDel" onclick="delBotItem('+i+')">🗑 מחק</button></div>').join('');
+}
+function delBotItem(i){
+  let name=userAddresses[i];
+  if(confirm('למחוק את '+name+'?')){
+    userAddresses.splice(i,1);
+    renderBotList();
+    document.getElementById('botAnswer').textContent='מחקתי את '+name+'. נשארו '+userAddresses.length+'.';
+  }
 }
 function clearBotList(){userAddresses=[];renderBotList();document.getElementById('botAnswer').textContent='מחקתי הכל. רשימה נקייה, תקריא לי מהתחלה?';}
 
@@ -156,6 +165,12 @@ function answerBot(msg){
   if(low.includes('מה הרשימה')||low.includes('תקריא רשימה')||low.includes('מה יש לי')){
     if(userAddresses.length===0) return 'הרשימה עוד ריקה. תקריא לי כתובת ראשונה.';
     return 'הנה הרשימה שלך: '+userAddresses.map((a,i)=>(i+1)+'. '+a).join(', ')+'. להמשיך להוסיף?';
+  }
+  if(low.includes('מחק את')||low.includes('תמחק את')||low.includes('תמחק')||low.includes('תוריד את')){
+    let target=m.replace('תמחק את','').replace('מחק את','').replace('תמחק','').replace('תוריד את','').trim();
+    let idx=userAddresses.findIndex(a=>a.includes(target)||target.includes(a));
+    if(idx>=0){let removed=userAddresses.splice(idx,1)[0];renderBotList();return 'מחקתי את '+removed+'. נשארו '+userAddresses.length+'.';}
+    return 'לא מצאתי את "'+target+'" ברשימה. תגיד לי שוב איזו כתובת למחוק?';
   }
   if(low.includes('מחק הכל')||low.includes('נקה רשימה')){userAddresses=[];renderBotList();return 'מחקתי הכל. רשימה נקייה, תקריא לי מהתחלה?';}
   if(low.includes('תמחק אחרונה')||low.includes('מחק אחרון')){
